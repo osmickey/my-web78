@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QuickPay - UPI & Wallet</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #00b289;
+      --primary-dark: #009973;
+      --primary-light: #e6fff9;
+      --text: #1a1a1a;
+      --gray: #6b7280;
+      --light: #f8fafc;
+      --border: #e2e8f0;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--light);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Your existing styles remain unchanged ↓ */
+    .top-bar {
+      background: white;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .icons {
+      display: flex;
+      gap: 24px;
+      font-size: 1.3rem;
+      color: var(--gray);
+    }
+    .balance-card {
+      background: linear-gradient(135deg, #00c2a0 0%, #009376 100%);
+      color: white;
+      margin: 16px;
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 25px rgba(0, 178, 137, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+    .balance-card::before {
+      content: '';
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 50%;
+      top: -90px;
+      right: -60px;
+    }
+    .balance-label {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      margin-bottom: 8px;
+    }
+    .balance-amount {
+      font-size: 2.4rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .card-actions {
+      display: flex;
+      gap: 20px;
+      font-size: 0.92rem;
+    }
+    .action-btn {
+      background: rgba(255,255,255,0.25);
+      border: none;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      text-decoration: none;
+      display: inline-block;
+    }
+    .action-btn:hover {
+      background: rgba(255,255,255,0.35);
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      padding: 0 16px 24px;
+      margin-top: 8px;
+    }
+    .action-item {
+      text-align: center;
+      background: white;
+      border-radius: 16px;
+      padding: 16px 8px 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      transition: transform 0.12s;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    .action-item:hover {
+      transform: translateY(-2px);
+    }
+    .action-item:active {
+      transform: scale(0.94);
+    }
+    .action-icon {
+      font-size: 1.9rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .action-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .section-title {
+      padding: 0 16px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 20px 0 12px;
+    }
+    .transaction-list {
+      background: white;
+      margin: 0 16px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+    .transaction-item {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .transaction-item:last-child {
+      border-bottom: none;
+    }
+    .trans-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-right: 16px;
+      flex-shrink: 0;
+    }
+    .trans-details {
+      flex: 1;
+    }
+    .trans-title {
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .trans-subtitle {
+      font-size: 0.82rem;
+      color: var(--gray);
+    }
+    .trans-amount {
+      font-weight: 700;
+      font-size: 1.05rem;
+      text-align: right;
+    }
+    .credit { color: var(--primary); }
+    .debit { color: #ef4444; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    .nav-item {
+      text-align: center;
+      color: var(--gray);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 12px;
+    }
+    .nav-item:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .nav-item.active {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+    .nav-icon {
+      font-size: 1.5rem;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div class="logo">Sandy Payments</div>
+    <div class="icons">
+      <i class="fa-solid fa-bell"></i>
+      <i class="fa-solid fa-user-circle"></i>
+    </div>
+  </header>
+
+  <!-- Balance Card -->
+  <section class="balance-card">
+    <div class="balance-label">Wallet Balance</div>
+    <div class="balance-amount">₹ 4,872.50</div>
+    <div class="card-actions">
+      <a href="https://example.com/add-money" target="_blank" class="action-btn">Add Money</a>
+      <a href="https://example.com/withdraw" target="_blank" class="action-btn">Withdraw</a>
+    </div>
+  </section>
+
+  <!-- Quick Actions -->
+  <section class="quick-actions">
+    <a href="https://example.com/scan-pay" target="_blank" class="action-item">
+      <div class="action-icon"><i class="fa-solid fa-qrcode"></i></div>
+      <div class="action-label">Scan & Pay</div>
+    </a>
+    <a href="https://example.com/mobile-recharge" target="_blank" class="action-item">
+      <div class="action-icon"><i class="fa-solid fa-mobile"></i></div>
+      <div class="action-label">Mobile</div>
+    </a>
+    <a href="https://example.com/electricity" target="_blank" class="action-item">
+      <div class="action-icon"><i class="fa-solid fa-bolt"></i></div>
+      <div class="action-label">Electricity</div>
+    </a>
+    <a href="https://example.com/train" target="_blank" class="action-item">
+      <div class="action-icon"><i class="fa-solid fa-train"></i></div>
+      <div class="action-label">Train</div>
+    </a>
+    <a href="https://example.com/card-to-upi" target="_blank" class="action-item">
+      <div class="action-icon"><i class="fa-solid fa-credit-card"></i></div>
+      <div class="action-label">Card to UPI</div>
+    </a>
+    <a href="https://example.com/to-wallet" target="_blank" class="action-item">
+      <div class="action-icon"><i class="fa-solid fa-wallet"></i></div>
+      <div class="action-label">To Wallet</div>
+    </a>
+    <a href="https://example.com/bank-transfer" target="_blank" class="action-item">
+      <div class="action-icon"><i class="fa-solid fa-landmark"></i></div>
+      <div class="action-label">Bank</div>
+    </a>
+    <a href="https://example.com/more" target="_blank" class="action-item">
+      <div class="action-icon"><i class="fa-solid fa-ellipsis"></i></div>
+      <div class="action-label">More</div>
+    </a>
+  </section>
+
+  <!-- Recent Transactions (kept as static for now) -->
+  <h2 class="section-title">Recent Transactions</h2>
+  <div class="transaction-list">
+    <div class="transaction-item">
+      <div class="trans-icon"><i class="fa-solid fa-store"></i></div>
+      <div class="trans-details">
+        <div class="trans-title">Zomato Order</div>
+        <div class="trans-subtitle">Today • UPI • 987654@upi</div>
+      </div>
+      <div class="trans-amount debit">-₹ 428.00</div>
+    </div>
+    <div class="transaction-item">
+      <div class="trans-icon"><i class="fa-solid fa-user"></i></div>
+      <div class="trans-details">
+        <div class="trans-title">Received from Rahul</div>
+        <div class="trans-subtitle">Today • UPI • rahul27@okaxis</div>
+      </div>
+      <div class="trans-amount credit">+₹ 1,500.00</div>
+    </div>
+    <div class="transaction-item">
+      <div class="trans-icon"><i class="fa-solid fa-plug"></i></div>
+      <div class="trans-details">
+        <div class="trans-title">Electricity Bill – Adani</div>
+        <div class="trans-subtitle">Yesterday • Bill Payment</div>
+      </div>
+      <div class="trans-amount debit">-₹ 1,892.75</div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation – now clickable -->
+  <nav class="bottom-nav">
+    <a href="https://example.com/home" target="_blank" class="nav-item active">
+      <div class="nav-icon"><i class="fa-solid fa-house"></i></div>
+      Home
+    </a>
+    <a href="https://example.com/history" target="_blank" class="nav-item">
+      <div class="nav-icon"><i class="fa-solid fa-history"></i></div>
+      History
+    </a>
+    <a href="https://example.com/scan" target="_blank" class="nav-item">
+      <div class="nav-icon"><i class="fa-solid fa-qrcode"></i></div>
+      Scan
+    </a>
+    <a href="https://example.com/cards" target="_blank" class="nav-item">
+      <div class="nav-icon"><i class="fa-solid fa-credit-card"></i></div>
+      Cards
+    </a>
+    <a href="https://example.com/profile" target="_blank" class="nav-item">
+      <div class="nav-icon"><i class="fa-solid fa-user"></i></div>
+      Profile
+    </a>
+  </nav>
+
+</body>
+</html>
